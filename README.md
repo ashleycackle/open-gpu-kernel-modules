@@ -1,28 +1,51 @@
 # NVIDIA Linux Open GPU Kernel Module Source
 
 This is the source release of the NVIDIA Linux open GPU kernel modules,
-version 620.85.02.
+version 620.85.02. With two custom fixes that prevent VRAM crashes in gaming.
 
+NOTE: I did this in Ubuntu 26.04.1 on a laptop that also has integrated intel graphics. If you are on a different distro or hardware it may work differently and duckduckgo may have better answers than I do.
 
 ## How to Build
 
 To build:
-
+    
+    git clone https://github.com/ashleycackle/open-gpu-kernel-modules
+    cd open-gpu-kernel-modules
     make modules -j$(nproc)
 
-To install, first uninstall any existing NVIDIA kernel modules.  Then,
-as root:
+To install, first uninstall any existing NVIDIA kernel modules.
 
-    make modules_install -j$(nproc)
+    https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/removing-the-driver.html
+
+Then you can install the custon kernel modules.
+
+    sudo make modules_install -j$(nproc)
 
 Note that the kernel modules built here must be used with GSP
 firmware and user-space NVIDIA GPU driver components from a corresponding
 620.85.02 driver release.  This can be achieved by installing
 the NVIDIA GPU driver from the .run file using the `--no-kernel-modules`
-option.  E.g.,
+option. The file can be found here:
 
-    sh ./NVIDIA-Linux-[...].run --no-kernel-modules
+    https://www.nvidia.com/en-us/drivers/details/289118/
 
+and in order to install it you will need to login to your TTY terminal (on ubuntu you log out of your user acct, and press CTRL+ALT+F2, then run:)
+(This page helped me a lot https://askubuntu.com/questions/66328/how-do-i-install-the-latest-nvidia-drivers-from-the-run-file)
+
+    sudo systemctl stop gdm                           #basicallly you want to kill whatever your display manager is
+    sudo rm /etc/X11/xorg.conf
+
+then follow these directions https://docs.nvidia.com/ai-enterprise/deployment/vmware/nouveau/ and after you reboot, go back into the TTY
+    
+    cd [to where your .run file was downloaded, for me it's ~/Downloads]
+    sudo chmod +x [FILENAME].run
+    sudo sh [FILENAME].run --no-kernel-modules        #this should launch an installer wizard. read each step carefully. 
+    sudo reboot
+
+It took me several reboots and trying different things to get everything up and running but in the end I was able to check it via Additional Drivers and it says the device is using a manually-installed driver. You will have to reinstall nvidia-prime and select the nvidia card.
+
+    sudo apt install nvidia-prime
+    sudo prime-select nvidia
 
 ## Supported Target CPU Architectures
 
